@@ -30,6 +30,14 @@ pub struct CLI {
     #[argh(option)]
     pub total_chunks: Option<usize>,
 
+    /// the chunk of the package's feature combinations that will be checked, requires `--package`
+    #[argh(option)]
+    pub feature_chunk: Option<usize>,
+
+    /// the total amount of feature combination chunks, requires `--package`
+    #[argh(option)]
+    pub total_feature_chunks: Option<usize>,
+
     /// when to use color in the terminal output, either "always" or "never"
     #[argh(option, default = "ColorChoice::Always")]
     pub color: ColorChoice,
@@ -58,6 +66,23 @@ impl CLI {
         ensure!(
             !(cli.chunk.is_some() && cli.package.is_some()),
             "`--chunk` and `--package` are incompatible with each other. Please pick one."
+        );
+
+        // Check that, if feature chunking is enabled, both flags are specified.
+        ensure!(
+            !(cli.feature_chunk.is_some() ^ cli.total_feature_chunks.is_some()),
+            "`--feature-chunk` and `--total-feature-chunks` require each other. Both or neither must be specified."
+        );
+
+        // Check that feature_chunk < total_feature_chunks.
+        if let (Some(chunk), Some(total_chunks)) = (cli.feature_chunk, cli.total_feature_chunks) {
+            ensure!(chunk < total_chunks, "Feature chunk must be within range [0..total_feature_chunks), but it is {chunk} which is >= {total_chunks}.");
+        }
+
+        // Check that feature chunking is only used on a specific package.
+        ensure!(
+            cli.feature_chunk.is_none() || cli.package.is_some(),
+            "`--feature-chunk` requires `--package`."
         );
 
         Ok(cli)

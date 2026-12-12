@@ -22,7 +22,8 @@ The `flag-frenzy` you know of today was written from scratch with the previous s
     - This allows you to test only unintended behavior with feature flags, and skip the combinations that you intended to not work.
 - Split up work into chunks that can be distributed across multiple processes in parallel.
     - This was re-implemented from `cargo-all-features` because it drastically decreases the time required is check a workspace.
-    - Note that this is on a best-effort basis: individual crates cannot be subdivided, and it does not account for rules and other filters. See [#14](https://github.com/TheBevyFlock/flag-frenzy/issues/14) for more information.
+    - When checking a whole workspace, crates are split between chunks on a best-effort basis that does not account for rules and other filters. See [#14](https://github.com/TheBevyFlock/flag-frenzy/issues/14) for more information.
+    - A single crate's feature combinations can also be split evenly between chunks, with `--package` and `--feature-chunk`.
 - Colorful output and failure reports that help diagnose exactly which combinations raise errors.
 
 ## Usage

@@ -69,8 +69,13 @@ fn main() -> anyhow::Result<()> {
         );
         println!("{bold}Estimated checks: {info}{estimated_checks}{reset}");
 
+        let feature_chunk = cli.feature_chunk.zip(cli.total_feature_chunks);
+        if let Some((chunk, total_chunks)) = feature_chunk {
+            println!("{bold}Checking feature chunk {info}{chunk}{reset}{bold} of {info}{total_chunks}{reset}{bold}.{reset}");
+        }
+
         let mut actual_checks = 0;
-        for combo in feature_combos(&storage, package_config) {
+        for combo in feature_combos(&storage, package_config, feature_chunk) {
             actual_checks += 1;
             let mut features = Vec::with_capacity(combo.len());
 
