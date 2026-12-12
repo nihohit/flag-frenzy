@@ -44,7 +44,20 @@ Chunks are split up in a best-effort way, so that they all have similar runtimes
 |`bar`|50|
 |`baz`|50|
 
-In this case, chunk 0 will just check `foo` while chunk 0 will check both `bar` and `baz`. Please note that the combinations calculation is an estimate that does not account of configuration or rules.
+In this case, chunk 0 will just check `foo` while chunk 1 will check both `bar` and `baz`. Please note that the combinations calculation is an estimate that does not account of configuration or rules.
+
+### Chunking a single package
+
+`--chunk` cannot divide up a single crate. To split the feature combinations of one crate across multiple processes, use `--feature-chunk` and `--total-feature-chunks` together with `--package`. Combinations that pass the rules are handed out round-robin, so every chunk checks a similar number of combinations, and together the chunks check every combination exactly once.
+
+```bash
+# Run each of these in a separate process or CI job.
+flag-frenzy -p bevy_ecs --total-feature-chunks 3 --feature-chunk 0
+flag-frenzy -p bevy_ecs --total-feature-chunks 3 --feature-chunk 1
+flag-frenzy -p bevy_ecs --total-feature-chunks 3 --feature-chunk 2
+```
+
+You can combine this with `--dry-run` to see which combinations each chunk will check.
 
 ## Enabling / disabling colorful output
 
